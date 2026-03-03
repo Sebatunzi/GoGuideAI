@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GoGuide AI | Anda Rwanda</title>
+    <link rel="icon" type="image/png" href="assets/images/icon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+        
+        :root {
+            --rdb-blue: #3b82f6;
+            --rdb-dark: #060a13;
+            --rdb-glass: rgba(11, 17, 32, 0.9);
+        }
+
+        body { 
+            background-color: var(--rdb-dark); 
+            color: #F8FAFC; 
+            font-family: 'Inter', sans-serif; 
+            height: 100vh; 
+            overflow: hidden; 
+            margin: 0; 
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Smooth UI Transitions */
+        #appContent { 
+            display: flex; 
+            flex-direction: column; 
+            height: calc(100vh - 65px); 
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1); 
+        }
+
+        #topSection { 
+            height: 28%; 
+            min-height: 160px; 
+            width: 100%; 
+            position: relative; 
+            overflow: hidden; 
+            background: var(--rdb-dark);
+            transition: all 0.6s ease;
+        }
+
+        #mainSpace { 
+            height: 72%; 
+            width: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            position: relative; 
+            background: #0b1120; 
+            border-top: 1px solid rgba(59, 130, 246, 0.1); 
+            transition: all 0.6s ease;
+        }
+
+        /* --- GLOBAL NAVIGATION --- */
+        .global-nav { 
+            display: flex; 
+            align-items: end; 
+            width: 100%; 
+            background: var(--rdb-dark); 
+            height: 60px; 
+            padding: 0 12px; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05); 
+            z-index: 40;
+        }
+        .nav-btn { 
+            flex: 1; 
+            height: 48px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            color: #475569; 
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+            border-top-left-radius: 16px; 
+            border-top-right-radius: 16px; 
+            position: relative;
+        }
+        .nav-btn.active { 
+            color: var(--rdb-blue); 
+            background: #0b1120; 
+            border: 1px solid rgba(59, 130, 246, 0.2); 
+            border-bottom: none; 
+            box-shadow: 0 -8px 20px rgba(59, 130, 246, 0.08); 
+        }
+        .nav-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            width: 20%;
+            height: 2px;
+            background: var(--rdb-blue);
+            border-radius: 10px;
+        }
+
+        /* Theater Mode Logic */
+        .hide-images #topSection { height: 0 !important; min-height: 0 !important; opacity: 0; pointer-events: none; }
+        .hide-images #mainSpace { height: 100% !important; }
+
+        #showImagesBtn { 
+            display: none; position: absolute; top: 80px; right: 20px; z-index: 60; 
+            background: var(--rdb-blue); color: white; padding: 12px; border-radius: 14px; 
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4); border: 1px solid rgba(255,255,255,0.2); 
+        }
+        .hide-images #showImagesBtn { display: block; animation: bounceIn 0.5s ease; }
+
+        /* Desktop Layout */
+        @media (min-width: 1024px) {
+            #appContent { flex-direction: row; }
+            #topSection { height: 100% !important; width: 38%; border-right: 1px solid rgba(59, 130, 246, 0.1); }
+            #mainSpace { height: 100% !important; width: 62%; }
+        }
+
+        /* 3D Scroller Animation */
+        .scroller-container { position: relative; height: 100%; width: 100%; display: flex; align-items: center; justify-content: center; perspective: 1500px; }
+        .slide { position: absolute; border-radius: 24px; background-size: cover; background-position: center; transition: all 0.9s cubic-bezier(0.23, 1, 0.32, 1); opacity: 0; width: 140px; height: 100px; filter: brightness(0.3) blur(2px); }
+        .slide.center { width: 280px; height: 180px; z-index: 30; opacity: 1; transform: translateZ(150px); border: 1px solid rgba(59, 130, 246, 0.5); box-shadow: 0 30px 60px rgba(0,0,0,0.5); filter: brightness(1) blur(0); }
+        .slide.left { opacity: 0.4; transform: translateX(-180px) rotateY(25deg) scale(0.8); }
+        .slide.right { opacity: 0.4; transform: translateX(180px) rotateY(-25deg) scale(0.8); }
+
+        /* Custom Scrollbar */
+        .custom-scroll::-webkit-scrollbar { width: 4px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(59, 130, 246, 0.2); border-radius: 10px; }
+
+        @keyframes bounceIn {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="appLoader" class="fixed inset-0 bg-[#060a13] z-[100] flex flex-col items-center justify-center transition-opacity duration-700">
+        <img src="assets/images/icon.png" class="w-24 h-24 mb-8 animate-pulse">
+        <div class="w-56 h-1 bg-slate-800 rounded-full overflow-hidden">
+            <div id="loadBar" class="h-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <p class="mt-6 text-[10px] font-black text-blue-500 uppercase tracking-[0.5em] animate-pulse">Anda Rwanda Hospitality</p>
+    </div>
+
+    <header class="h-[65px] px-6 flex justify-between items-center bg-[#060a13] border-b border-white/5 z-50">
+        <div class="flex items-center gap-4">
+            <i data-lucide="menu" class="w-5 h-5 text-slate-500 cursor-pointer hover:text-white transition-colors"></i>
+            <span class="text-[10px] font-black text-blue-400 bg-blue-500/10 px-3 py-1 rounded-full border border-blue-500/20">🌤️ 24°C</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <img src="assets/images/icon.png" class="w-8 h-8">
+            <span class="text-sm font-black tracking-tight uppercase">GoGuide <span class="text-blue-500">AI</span></span>
+        </div>
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center text-xs font-black shadow-lg shadow-blue-600/20 ring-2 ring-white/10">G</div>
+        </div>
+    </header>
+
+    <div id="appContent">
+        <div id="topSection">
+            <button id="closeImages" class="absolute top-6 right-6 z-50 bg-black/40 hover:bg-red-500/80 p-3 rounded-2xl border border-white/10 backdrop-blur-xl transition-all group">
+                <i data-lucide="maximize-2" class="w-4 h-4 text-white group-hover:scale-110 transition-transform"></i>
+            </button>
+            <div class="scroller-container">
+                <div class="slide left" style="background-image: url('assets/images/beauty1.jpg')"></div>
+                <div class="slide center" style="background-image: url('assets/images/beauty2.jpg')"></div>
+                <div class="slide right" style="background-image: url('assets/images/beauty3.jpg')"></div>
+            </div>
+        </div>
+        
+        <div id="mainSpace">
+            <nav class="global-nav">
+                <button class="nav-btn active" data-mode="chat"><i data-lucide="message-square" class="w-5 h-5"></i></button>
+                <button class="nav-btn" data-mode="audio"><i data-lucide="mic" class="w-5 h-5"></i></button>
+                <button class="nav-btn" data-mode="vision"><i data-lucide="eye" class="w-5 h-5"></i></button>
+                <button class="nav-btn" data-mode="trends"><i data-lucide="zap" class="w-5 h-5"></i></button>
+                <button class="nav-btn" data-mode="tour"><i data-lucide="map-pin" class="w-5 h-5"></i></button>
+            </nav>
+
+            <div id="dynamicContent" class="flex-grow flex flex-col overflow-hidden relative">
+                </div>
+
+            <button id="showImagesBtn" title="Restore Landscape"><i data-lucide="layout-grid" class="w-5 h-5"></i></button>
+        </div>
+    </div>
+
+    <script src="config/config.js"></script>
+    <script type="module" src="app.js"></script>
+    
+    <script>
+        // Progress Loader Logic
+        let progress = 0;
+        const loaderInterval = setInterval(() => {
+            progress += Math.random() * 30;
+            if(progress >= 100) {
+                progress = 100;
+                clearInterval(loaderInterval);
+                const loader = document.getElementById('appLoader');
+                loader.style.opacity = '0';
+                setTimeout(() => loader.style.display='none', 700);
+            }
+            document.getElementById('loadBar').style.width = progress + '%';
+        }, 200);
+
+        // Theater Mode Handlers
+        document.getElementById('closeImages').onclick = () => {
+            document.getElementById('appContent').classList.add('hide-images');
+        };
+        document.getElementById('showImagesBtn').onclick = () => {
+            document.getElementById('appContent').classList.remove('hide-images');
+        };
+
+        // 3D Image Scroller Engine
+        const slides = document.querySelectorAll('.slide');
+        let currentIdx = 1;
+        setInterval(() => {
+            if(document.getElementById('appContent').classList.contains('hide-images')) return;
+            
+            slides.forEach((s, i) => {
+                s.classList.remove('left', 'center', 'right');
+                if(i === currentIdx) s.classList.add('center');
+                else if(i === (currentIdx - 1 + slides.length) % slides.length) s.classList.add('left');
+                else if(i === (currentIdx + 1) % slides.length) s.classList.add('right');
+            });
+            currentIdx = (currentIdx + 1) % slides.length;
+        }, 5000);
+
+        lucide.createIcons();
+    </script>
+</body>
+</html>
